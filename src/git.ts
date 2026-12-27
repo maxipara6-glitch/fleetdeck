@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } 
 import path from 'node:path';
 import { FleetError } from './errors.js';
 import type { DiffStat } from './types.js';
-import { atomicWriteFileSync } from './util.js';
+import { atomicWriteFileSync, isEscapingRelative } from './util.js';
 
 export interface GitResult {
   stdout: string;
@@ -278,7 +278,7 @@ export async function removeWorktree(repoRoot: string, worktreePath: string): Pr
   const fleetRunsDir = path.resolve(repoRoot, '.fleetdeck', 'runs');
   const target = path.resolve(worktreePath);
   const rel = path.relative(fleetRunsDir, target);
-  if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
+  if (!rel || isEscapingRelative(rel)) {
     throw new FleetError(`Refusing to remove worktree outside ${fleetRunsDir}: ${worktreePath}`);
   }
 

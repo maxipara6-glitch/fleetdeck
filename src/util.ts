@@ -228,10 +228,19 @@ export function shellQuote(value: string): string {
   return `'${value.replace(/'/g, `'\\''`)}'`;
 }
 
+/**
+ * True when a `path.relative(base, target)` result leaves the base directory.
+ * Only a `..` path segment counts: a file such as `..cache` or `..env` sits
+ * inside the base even though its relative path starts with two dots.
+ */
+export function isEscapingRelative(rel: string): boolean {
+  return rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel);
+}
+
 /** Convert an absolute path to a repo-relative POSIX path, or an absolute path if outside. */
 export function displayPath(repoRoot: string, target: string): string {
   const rel = path.relative(repoRoot, target);
-  if (rel && !rel.startsWith('..') && !path.isAbsolute(rel)) {
+  if (rel && !isEscapingRelative(rel)) {
     return rel.split(path.sep).join('/');
   }
   return target;
@@ -240,7 +249,7 @@ export function displayPath(repoRoot: string, target: string): string {
 /** True when candidate is inside parent (or equal to it) after path resolution. */
 export function isInside(parent: string, candidate: string): boolean {
   const rel = path.relative(path.resolve(parent), path.resolve(candidate));
-  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+  return rel === '' || !isEscapingRelative(rel);
 }
 
 export function isProcessAlive(pid: number): boolean {

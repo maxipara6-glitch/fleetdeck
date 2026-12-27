@@ -15,6 +15,10 @@ every breaking change is called out under **Changed** and gets a migration note.
 
 ### Fixed
 
+- Path containment checks now only treat a real `..` segment as escaping a directory.
+  `isInside(root, root/..cache)`, `displayPath` and the sim adapter's action-path check
+  matched the two leading dots of names like `..cache` or `..env` and rejected or
+  misreported files that live inside the repository.
 - `tail()` no longer starts a sliced output on the low half of a surrogate pair.
   Judge and lint output tails (`fleetdeck judge`, `fleetdeck show`) printed a replacement
   character when the cut landed inside an emoji or other astral character; the pair is now
