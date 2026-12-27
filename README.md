@@ -66,7 +66,7 @@ Requirements: **Node 20+**, **npm**, **git** with worktree support.
 ### From source (works today)
 
 ```bash
-git clone <your-fork-or-org>/fleetdeck.git
+git clone https://github.com/k1yr5/fleetdeck.git
 cd fleetdeck
 npm install
 npm run build
