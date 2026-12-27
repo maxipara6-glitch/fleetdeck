@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
+import path from 'node:path';
 import test from 'node:test';
-import { firstLine, formatDuration, tail, truncate, truncateMiddle } from '../src/util.js';
+import {
+  displayPath,
+  firstLine,
+  formatDuration,
+  isEscapingRelative,
+  isInside,
+  tail,
+  truncate,
+  truncateMiddle,
+} from '../src/util.js';
 import { displayWidth, formatTable, oneLine } from '../src/format.js';
 import { PAGE_HTML } from '../src/ui/page.js';
 
@@ -108,4 +118,25 @@ test('dashboard fmtDuration uses the same rounding', () => {
   assert.equal(fmtDuration(59_949), '59.9s');
   assert.equal(fmtDuration(59_950), '1m 0s');
   assert.equal(fmtDuration(null), '\u2014');
+});
+
+test('containment checks treat "..name" entries as inside the directory', () => {
+  const root = path.resolve('repo');
+  // A directory or file whose name merely starts with two dots is still a child of root.
+  assert.equal(isEscapingRelative('..cache'), false);
+  assert.equal(isEscapingRelative(`..cache${path.sep}entry.json`), false);
+  assert.equal(isEscapingRelative('..'), true);
+  assert.equal(isEscapingRelative(`..${path.sep}other`), true);
+  assert.equal(isEscapingRelative(path.resolve('elsewhere')), true);
+
+  assert.equal(isInside(root, root), true);
+  assert.equal(isInside(root, path.join(root, '..cache')), true);
+  assert.equal(isInside(root, path.join(root, '..cache', 'deep', 'entry.json')), true);
+  assert.equal(isInside(root, path.join(root, '..', 'repo-other', 'x.ts')), false);
+  assert.equal(isInside(root, path.join(root, '..')), false);
+
+  assert.equal(displayPath(root, path.join(root, '..cache', 'entry.json')), '..cache/entry.json');
+  assert.equal(displayPath(root, path.join(root, 'src', 'app.ts')), 'src/app.ts');
+  const outside = path.join(root, '..', 'repo-other', 'x.ts');
+  assert.equal(displayPath(root, outside), outside);
 });

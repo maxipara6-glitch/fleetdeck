@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { errorMessage } from '../errors.js';
-import { firstLine, sleep, truncate } from '../util.js';
+import { firstLine, isEscapingRelative, sleep, truncate } from '../util.js';
 import type { AdapterOutcome, AgentAdapter, AgentContext } from './types.js';
 
 type SimVariant = 'sim' | 'echo';
@@ -47,7 +47,7 @@ function resolveActionPath(worktree: string, file: string, label: string): { abs
   }
   const absolute = path.resolve(worktree, file);
   const relative = path.relative(worktree, absolute);
-  if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) {
+  if (!relative || isEscapingRelative(relative)) {
     throw new Error(`${label}: file "${file}" escapes the worktree`);
   }
   // Case-insensitive and tolerant of trailing dots/spaces that Windows strips
